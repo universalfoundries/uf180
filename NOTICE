@@ -1,0 +1,9 @@
+UF180
+Copyright 2026 Universal Foundries contributors
+
+Design rule values, rule names and layer numbers are based on the GF180MCU process design kit:
+  Copyright 2022 GlobalFoundries PDK Authors, Apache License 2.0
+  https://github.com/google/gf180mcu-pdk
+  Rule deck used: https://github.com/wafer-space/gf180mcu, commit ac7d8696de96a4d708e768b607ae37f02207a354
+
+UF180 is not made, endorsed or supported by GlobalFoundries, Google or wafer.space.
