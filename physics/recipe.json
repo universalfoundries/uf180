@@ -22,6 +22,14 @@
       "ramp_c_per_s": 50
     },
     {
+      "name": "15 nm and 4 nm gate oxides",
+      "after": "threshold",
+      "celsius": 850,
+      "seconds": 3600,
+      "source": "guess",
+      "ramp_c_per_s": 0.1
+    },
+    {
       "name": "Gate oxide",
       "after": "threshold",
       "celsius": 850,
@@ -38,11 +46,19 @@
       "ramp_c_per_s": 50
     },
     {
+      "name": "Spacer nitride",
+      "after": "extension",
+      "celsius": 700,
+      "seconds": 3600,
+      "source": "guess",
+      "ramp_c_per_s": 0.1
+    },
+    {
       "name": "Source and drain anneal",
       "after": "source_drain",
-      "celsius": 1050,
+      "celsius": 1000,
       "seconds": 10,
-      "source": "guess",
+      "source": "published: Hitachi patent US6693001, 0.25 um",
       "ramp_c_per_s": 50
     }
   ],
@@ -111,30 +127,39 @@
       "crystal": true
     },
     "PLDDI": {
-      "ion": "BF2",
+      "ion": "B",
       "kev": 20,
-      "dose": 20000000000000.0,
+      "dose": 35000000000000.0,
       "screen_nm": 4,
       "stage": "extension",
-      "source": "ours: lighter and deeper than Berkeley's, to raise breakdown",
+      "source": "published: TI patent application US20020052083, 3.3 V class transistor",
       "crystal": true
     },
-    "NSDI": {
-      "ion": "P",
-      "kev": 40,
+    "NSDI1": {
+      "ion": "As",
+      "kev": 60,
       "dose": 3000000000000000.0,
       "screen_nm": 8,
       "stage": "source_drain",
-      "source": "berkeley",
+      "source": "published: Hitachi patent US6693001, 0.25 um",
+      "crystal": false
+    },
+    "NSDI2": {
+      "ion": "P",
+      "kev": 40,
+      "dose": 200000000000000.0,
+      "screen_nm": 8,
+      "stage": "source_drain",
+      "source": "published: Hitachi patent US6693001, 0.25 um",
       "crystal": false
     },
     "PSDI": {
       "ion": "B",
-      "kev": 20,
-      "dose": 3000000000000000.0,
+      "kev": 5,
+      "dose": 2500000000000000.0,
       "screen_nm": 8,
       "stage": "source_drain",
-      "source": "berkeley",
+      "source": "published: NEC patent US6217357 (energy and about the dose), 0.18 um",
       "crystal": false
     }
   },
@@ -146,7 +171,10 @@
         "TNI"
       ],
       "extension": "NLDDI",
-      "source_drain": "NSDI"
+      "source_drain": [
+        "NSDI1",
+        "NSDI2"
+      ]
     },
     "PMOS": {
       "well": [

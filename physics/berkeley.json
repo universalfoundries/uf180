@@ -1,0 +1,198 @@
+{
+ "_meta": {
+  "about": "Berkeley's 0.35 um CMOS baseline, run 161, wafers 1-3, as published. Used to test the simulator, not to tune it.",
+  "source": "https://nanolab.berkeley.edu/public/process/baseline/reports/baselinerptIV.pdf",
+  "ours": "Oxide left on the silicon during the extension and source/drain implants (8 nm) is our guess. The field implant is left out, because a mask keeps it away from the transistor."
+ },
+ "gate_oxide_nm": 8.0,
+ "spacer_nm": 300,
+ "source_um": 0.8,
+ "starting_boron_per_cm3": 200000000000000.0,
+ "damage_strength": 0.25,
+ "anneals": [
+  {
+   "name": "Well drive, dry oxygen then nitrogen",
+   "after": "well",
+   "celsius": 1100,
+   "seconds": 9900,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Pad oxide and anneal",
+   "after": "well",
+   "celsius": 1000,
+   "seconds": 2160,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Field oxide, wet, and anneal",
+   "after": "well",
+   "celsius": 1000,
+   "seconds": 8400,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Sacrificial and screen oxides",
+   "after": "well",
+   "celsius": 900,
+   "seconds": 5700,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Gate oxide",
+   "after": "threshold",
+   "celsius": 850,
+   "seconds": 1800,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Nitrogen anneal",
+   "after": "threshold",
+   "celsius": 900,
+   "seconds": 1800,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Spacer oxide anneal",
+   "after": "extension",
+   "celsius": 900,
+   "seconds": 1800,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "First step",
+   "after": "source_drain",
+   "celsius": 900,
+   "seconds": 10,
+   "ramp_c_per_s": 50
+  },
+  {
+   "name": "Source and drain anneal",
+   "after": "source_drain",
+   "celsius": 1050,
+   "seconds": 5,
+   "ramp_c_per_s": 50
+  },
+  {
+   "name": "Silicide",
+   "after": "source_drain",
+   "celsius": 900,
+   "seconds": 10,
+   "ramp_c_per_s": 50
+  },
+  {
+   "name": "Glass",
+   "after": "source_drain",
+   "celsius": 900,
+   "seconds": 10,
+   "ramp_c_per_s": 50
+  }
+ ],
+ "implants": {
+  "PW": {
+   "ion": "B",
+   "kev": 60,
+   "dose": 5000000000000.0,
+   "screen_nm": 25,
+   "stage": "well",
+   "crystal": true
+  },
+  "NW": {
+   "ion": "P",
+   "kev": 150,
+   "dose": 10000000000000.0,
+   "screen_nm": 25,
+   "stage": "well",
+   "crystal": true
+  },
+  "VTN": {
+   "ion": "BF2",
+   "kev": 50,
+   "dose": 4000000000000.0,
+   "screen_nm": 25,
+   "stage": "threshold",
+   "crystal": true
+  },
+  "VTP": {
+   "ion": "P",
+   "kev": 30,
+   "dose": 2000000000000.0,
+   "screen_nm": 25,
+   "stage": "threshold",
+   "crystal": true
+  },
+  "NLDD": {
+   "ion": "As",
+   "kev": 30,
+   "dose": 100000000000000.0,
+   "screen_nm": 8,
+   "stage": "extension",
+   "crystal": false
+  },
+  "PLDD": {
+   "ion": "BF2",
+   "kev": 10,
+   "dose": 100000000000000.0,
+   "screen_nm": 8,
+   "stage": "extension",
+   "crystal": false
+  },
+  "NSD": {
+   "ion": "P",
+   "kev": 40,
+   "dose": 3000000000000000.0,
+   "screen_nm": 8,
+   "stage": "source_drain",
+   "crystal": false
+  },
+  "PSD": {
+   "ion": "B",
+   "kev": 20,
+   "dose": 3000000000000000.0,
+   "screen_nm": 8,
+   "stage": "source_drain",
+   "crystal": false
+  }
+ },
+ "transistors": {
+  "NMOS": {
+   "well": [
+    "PW",
+    "VTN"
+   ],
+   "extension": "NLDD",
+   "source_drain": "NSD"
+  },
+  "PMOS": {
+   "well": [
+    "NW",
+    "VTP"
+   ],
+   "extension": "PLDD",
+   "source_drain": "PSD"
+  }
+ },
+ "measured": {
+  "_note": "Table 8 and Figures 15, 17 and 18, for a 0.4 um gate, 2.5 um wide. Currents are read from the plots by eye, to about 5%, and divided by the drawn width. long_drive is for a 1 um gate, Figure 24.",
+  "NMOS": {
+   "threshold_v": 0.67,
+   "threshold_2um_v": 0.67,
+   "junction_um": 0.25,
+   "linear_2v": 9.3,
+   "drive_2v": 132,
+   "drive_3v": 266,
+   "drive_4v": 408,
+   "long_drive_3v": 134
+  },
+  "PMOS": {
+   "threshold_v": 0.57,
+   "threshold_2um_v": 0.6,
+   "junction_um": 0.26,
+   "linear_2v": 4.2,
+   "drive_2v": 62,
+   "drive_3v": 133,
+   "drive_4v": 212,
+   "long_drive_3v": 52
+  }
+ }
+}

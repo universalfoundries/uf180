@@ -38,7 +38,8 @@ LENGTHS_UM = [0.22, 0.25, 0.28, 0.35, 0.5, 1.0, 10.0]
 # Bulk mobility: lowest, highest, reference doping, power. Surface mobility: highest, reference field in MV/cm, power.
 BULK = {"NMOS": (68.5, 1414.0, 9.2e16, 0.711), "PMOS": (44.9, 470.5, 2.23e17, 0.719)}
 SURFACE = {"NMOS": (670.0, 0.67, 1.6), "PMOS": (160.0, 0.7, 1.0)}
-FASTEST = {"NMOS": (1.07e7, 2.0), "PMOS": (8.37e6, 1.0)}  # saturation speed in cm/s, sharpness
+# Saturation speed at the surface in cm/s, and sharpness. Speeds from Hu, Modern Semiconductor Devices, chapter 6
+FASTEST = {"NMOS": (8e6, 2.0), "PMOS": (6e6, 1.0)}
 
 
 class Transistor:
@@ -50,7 +51,7 @@ class Transistor:
         self.ds, self.sp, self.kind, self.sign = devsim, sp, kind, 1 if kind == "NMOS" else -1
         self.threshold = 0.7  # a first guess, for the surface mobility
         self.tox = recipe["gate_oxide_nm"] * 1e-7
-        self.mesh(gate_um * 1e-4, coarse)
+        self.mesh(gate_um * 1e-4, coarse, recipe.get("source_um", SD_UM))
         ds, dev = devsim, "mos"
         x, y = (np.array(ds.get_node_model_values(device=dev, region="si", name=n)) for n in "xy")
         net = cross_section(kind, gate_um, recipe)(x, y)
@@ -88,9 +89,9 @@ class Transistor:
         self.solve()
         self.net = net
 
-    def mesh(self, gate: float, coarse: float) -> None:
+    def mesh(self, gate: float, coarse: float, source_um: float) -> None:
         ds, half, um, nm = self.ds, gate / 2, 1e-4, 1e-7
-        end = half + SD_UM * um
+        end = half + source_um * um
         ds.create_2d_mesh(mesh="m")
 
         def line(axis: str, pos: float, step: float) -> None:

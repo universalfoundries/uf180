@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Run every implant in recipe.json through lindhard, an open ion-implant simulator, and save where the ions stop.
+"""Run every implant in recipe.json and berkeley.json through lindhard, an open ion-implant simulator, and save where the ions stop.
 
     python3 -m physics.implant /path/to/lindhard
 
@@ -115,7 +115,8 @@ def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
-    implants = {key(i): i for i in json.loads((HERE / "recipe.json").read_text())["implants"].values()}
+    implants = {key(i): i for i in [*json.loads((HERE / "berkeley.json").read_text())["implants"].values(),
+                                 *json.loads((HERE / "recipe.json").read_text())["implants"].values()]}
     with ThreadPoolExecutor(8) as pool:
         profiles = dict(zip(implants, pool.map(lambda i: simulate(sys.argv[1], i), implants.values())))
     PROFILES.write_text(json.dumps(profiles, indent=1) + "\n")

@@ -7,7 +7,8 @@ import numpy as np
 
 from physics.breakdown import Map, flat_junction_volts
 from physics.damage import MOST_CLUSTERED, STRENGTH, boost, extra_spread_cm2, lifetime_s, load
-from physics.doping import DEPTH_NM, HERE, RECIPE, STEP_NM, body, cross_section, diffuse, diffusivity, implanted, spread_cm2
+from physics.berkeley import RECIPE as BERKELEY, junction_um
+from physics.doping import DEPTH_NM, HERE, RECIPE, STEP_NM, body, cross_section, diffuse, diffuse_fast, diffusivity, implanted, listed, speed_up, spread_cm2
 from physics.implant import key
 from physics.transistor import inputs, threshold
 
@@ -17,7 +18,7 @@ RESULTS = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
 class DopingTests(unittest.TestCase):
     def test_every_implant_has_a_profile(self) -> None:
         profiles = json.loads((HERE / "profiles.json").read_text(encoding="utf-8"))
-        self.assertEqual({key(i) for i in RECIPE["implants"].values()}, set(profiles))
+        self.assertEqual({key(i) for r in (RECIPE, BERKELEY) for i in r["implants"].values()}, set(profiles))
 
     def test_diffusion_keeps_the_dose_and_spreads_as_it_should(self) -> None:
         start = np.where(DEPTH_NM // STEP_NM == 250, 1.0, 0.0)
@@ -31,7 +32,7 @@ class DopingTests(unittest.TestCase):
         self.assertAlmostEqual(diffuse(start, 1e-11).sum(), start.sum(), places=5)
 
     def test_almost_all_of_each_dose_reaches_the_silicon(self) -> None:
-        for kind, step in ((k, s) for k, t in RECIPE["transistors"].items() for s in [*t["well"], t["extension"], t["source_drain"]]):
+        for kind, step in ((k, s) for k, t in RECIPE["transistors"].items() for s in [*t["well"], *listed(t["extension"]), *listed(t["source_drain"])]):
             implant = RECIPE["implants"][step]
             kept = implanted(step, kind)[0].sum() * STEP_NM * 1e-7 / implant["dose"]
             self.assertTrue(0.7 < kept <= 1.01, f"{step} {kept}")
@@ -47,6 +48,27 @@ class DopingTests(unittest.TestCase):
             self.assertGreater(net[1] * sign, 1e19)
             self.assertAlmostEqual(net[1] / net[2], 1.0)
             self.assertTrue((body(kind)[:300] * sign < 0).all())
+
+
+class HighDopingTests(unittest.TestCase):
+    def test_no_speed_up_at_low_doping(self) -> None:
+        start = 1e17 * np.exp(-((DEPTH_NM - 100) / 20) ** 2)
+        slow, fast = diffuse(start, 1e-12), diffuse_fast(start, "B", [(1323.0, 1e-12)])
+        self.assertLess(np.abs(slow - fast).max() / slow.max(), 0.01)
+        self.assertAlmostEqual(fast.sum() / start.sum(), 1.0, places=6)
+
+    def test_dense_dopant_moves_faster_until_it_clusters(self) -> None:
+        for ion in ("B", "P", "As"):
+            low, high, stuck = speed_up(ion, np.array([1e16, 1e20, 1e21]), 1323.0)
+            self.assertAlmostEqual(low, 1.0, delta=0.01)
+            self.assertGreater(high, 3)
+            self.assertEqual(stuck, 0.0)
+
+    def test_berkeley_junctions(self) -> None:
+        """Measured on run 161. We allow 25%."""
+        for kind, real in BERKELEY["measured"].items():
+            if kind != "_note":
+                self.assertAlmostEqual(junction_um(kind) / real["junction_um"], 1, delta=0.25)
 
 
 class DamageTests(unittest.TestCase):
