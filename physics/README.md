@@ -58,7 +58,7 @@ A [2005 master's thesis](https://repository.rit.edu/theses/7154/) by Zeki Gurcan
 | | Gate, µm | Turns on, measured | Simulated | Current, measured | Simulated |
 |---|---:|---:|---:|---:|---:|
 | 3.3 V NMOS | 0.40 | 0.59 V | 0.11 to 0.19 V | 538 | 668–732 |
-| 3.3 V PMOS | 0.40 | −0.64 V | −0.23 V, or never turns off | 262 | 218–415 |
+| 3.3 V PMOS | 0.40 | −0.64 V | −0.13 to −0.23 V, or never turns off | 262 | 218–415 |
 | 1.8 V NMOS | 0.18 | 0.50 V | 0.05 to 0.10 V | 618 | 805–836 |
 | 1.8 V PMOS | 0.18 | −0.45 V | About 0 V, or never turns off | 315 | 314–923 |
 
