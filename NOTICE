@@ -7,3 +7,6 @@ Design rule values, rule names and layer numbers are based on the GF180MCU proce
   Rule deck used: https://github.com/wafer-space/gf180mcu, commit ac7d8696de96a4d708e768b607ae37f02207a354
 
 UF180 is not made, endorsed or supported by GlobalFoundries, Google or wafer.space.
+
+physics/ uses published implant energies and doses from the Berkeley 0.35 um CMOS baseline (UCB/EECS-2012-118).
+Its simulations use lindhard (MIT, https://github.com/2AMLogic/lindhard, commit 31c4eba) and DEVSIM (Apache 2.0). Neither is included here.

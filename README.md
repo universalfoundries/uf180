@@ -17,7 +17,8 @@ This covers the layout rules below. A real chip also needs pads, density and ant
 | [3.3 V design rules](docs/rules.md) | First draft |
 | Rule checker, in Python | Works on small layouts |
 | Comparison with GF180MCU's own checker | See below |
-| Transistor models, logic cells, tool setup files | Not started. See the [plan](docs/scope.md) |
+| [Simulated 3.3 V transistors](physics/README.md) | First results: turn-on voltage matches the target, NMOS current is uncertain by about 40% |
+| Transistor models for circuit design, logic cells, tool setup files | Not started. See the [plan](docs/scope.md) |
 
 ## Try it
 

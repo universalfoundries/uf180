@@ -23,3 +23,16 @@ jobs:
         run: |
           python3 -m uf180.example inverter.gds
           python3 -m uf180.drc inverter.gds
+
+  physics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy devsim==2.13.1
+      - run: python3 -m unittest tests.test_physics -v
+      - name: The saved transistors can be reproduced
+        run: python3 -m physics.transistor --check

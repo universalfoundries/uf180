@@ -31,6 +31,7 @@ Every number will be labeled **target**, **simulated** or **measured on our wafe
 **Goal:** take a small 3.3 V digital design from source code to a finished layout with free tools.
 
 - [x] Draft 3.3 V design rules, compared with GF180MCU's
+- [x] A first [simulation](../physics/README.md) of our own 3.3 V transistors
 - [ ] 3.3 V transistor models, with slow and fast versions
 - [ ] About 30 logic cells, drawn for 3.3 V transistors
 - [ ] Setup files for KLayout, Magic, Netgen, ngspice, Yosys and OpenROAD
