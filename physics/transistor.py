@@ -8,7 +8,7 @@
 
 Needs numpy and devsim. The mobility is simple on purpose: a doping-dependent bulk value, capped by the
 measured "universal" surface mobility for the gate's average field, and slowed at high field along the channel.
-Not included: impact ionization, breakdown, heating, quantum effects, poly depletion, or contact resistance.
+Not included: impact ionization while on, heating, quantum effects, poly depletion, or contact resistance.
 The oxide thickness is the electrical one, which already covers part of the last two gate effects.
 """
 
@@ -26,6 +26,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # we run one process per tra
 
 import numpy as np
 
+from physics.breakdown import Map
 from physics.doping import HERE, RECIPE, cross_section
 
 EPS0, EPS_SI, EPS_OX, Q, VT = 8.854e-14, 11.7, 3.9, 1.602e-19, 0.02585
@@ -186,6 +187,19 @@ class Transistor:
         raise RuntimeError("the current did not settle")
 
 
+    def breakdown(self) -> float:
+        """Drain voltage where the drain junction breaks down with the gate off. See breakdown.py."""
+        x, y = (np.array(self.ds.get_node_model_values(device="mos", region="si", name=n)) for n in "xy")
+        volts, before = self.bias["drain"], (0.0, 0.0)
+        while volts < 20:
+            self.move("drain", volts, 0.5)
+            size = Map(x, y, self.values()["Potential"]).worst()[0]
+            if size >= 1:
+                return round(before[0] + (volts - before[0]) * (1 - before[1]) / (size - before[1]), 1)
+            before, volts = (volts, size), volts + 0.5
+        return 20.0
+
+
 def threshold(gate: list[float], current: list[float], drain: float) -> float:
     """Gate voltage where the steepest tangent of the low-drain curve meets zero, less half the drain voltage."""
     v, i = np.array(gate), np.array(current)
@@ -213,11 +227,12 @@ def summary(kind: str, gate_um: float, recipe: dict = RECIPE, coarse: float = 1.
             drive = t.current()
             t.move("gate", 0.0)
             leak = t.current()
+            broken = t.breakdown()
         except Exception as e:  # DEVSIM's own error type cannot be passed between processes
             raise RuntimeError(f"{kind} {gate_um} um: {type(e).__name__}: {e}") from None
         finally:
             os.dup2(saved, 1)
-    return {"kind": kind, "gate_um": gate_um, "threshold_v": round(vt, 3), "drive_ua_per_um": round(drive, 1), "leak_pa_per_um": round(leak * 1e6, 2)}
+    return {"kind": kind, "gate_um": gate_um, "damage_strength": recipe["damage_strength"], "threshold_v": round(vt, 3), "drive_ua_per_um": round(drive, 1), "leak_pa_per_um": round(leak * 1e6, 2), "breakdown_v": broken}
 
 
 def inputs() -> str:
@@ -230,17 +245,20 @@ def main() -> int:
     if option not in ("", "--check", "--save"):
         print(__doc__)
         return 2
-    lengths = LENGTHS_UM if option == "--save" else [0.28]
+    cases = [(k, 0.28, RECIPE["damage_strength"]) for k in ("NMOS", "PMOS")]
+    if option == "--save":
+        cases = [(k, g, RECIPE["damage_strength"]) for g in LENGTHS_UM for k in ("NMOS", "PMOS")]
+        cases += [(k, 0.28, d) for d in (0.0, 1.0) for k in ("NMOS", "PMOS")]  # no damage effect, and the full published one
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 1) * 2 // 3), max_tasks_per_child=1) as pool:
-        results = [j.result() for j in [pool.submit(summary, k, g) for g in lengths for k in ("NMOS", "PMOS")]]
+        results = [j.result() for j in [pool.submit(summary, k, g, {**RECIPE, "damage_strength": d}) for k, g, d in cases]]
     for r in results:
-        print(f"{r['kind']} {r['gate_um']} um: threshold {r['threshold_v']:.2f} V, drive {r['drive_ua_per_um']:.0f} uA/um, leakage {r['leak_pa_per_um']:g} pA/um")
+        print(f"{r['kind']} {r['gate_um']} um, damage {r['damage_strength']}: threshold {r['threshold_v']:.2f} V, drive {r['drive_ua_per_um']:.0f} uA/um, leakage {r['leak_pa_per_um']:g} pA/um, breaks down at {r['breakdown_v']:.1f} V")
     if option == "--save":
         (HERE / "results.json").write_text(json.dumps({"inputs_sha256": inputs(), "transistors": results}, indent=1) + "\n", encoding="utf-8")
     if option == "--check":
-        saved = {(r["kind"], r["gate_um"]): r for r in json.loads((HERE / "results.json").read_text(encoding="utf-8"))["transistors"]}
+        saved = {(r["kind"], r["gate_um"], r["damage_strength"]): r for r in json.loads((HERE / "results.json").read_text(encoding="utf-8"))["transistors"]}
         for r in results:
-            s = saved[r["kind"], r["gate_um"]]
+            s = saved[r["kind"], r["gate_um"], r["damage_strength"]]
             if abs(r["threshold_v"] - s["threshold_v"]) > 0.01 or abs(r["drive_ua_per_um"] / s["drive_ua_per_um"] - 1) > 0.02:
                 print(f"{r['kind']} does not match results.json: {s}")
                 return 1

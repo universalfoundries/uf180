@@ -5,7 +5,9 @@ import unittest
 
 import numpy as np
 
-from physics.doping import DEPTH_NM, HERE, RECIPE, STEP_NM, body, cross_section, diffuse, implanted, spread_cm2
+from physics.breakdown import Map, flat_junction_volts
+from physics.damage import MOST_CLUSTERED, STRENGTH, boost, extra_spread_cm2, lifetime_s, load
+from physics.doping import DEPTH_NM, HERE, RECIPE, STEP_NM, body, cross_section, diffuse, diffusivity, implanted, spread_cm2
 from physics.implant import key
 from physics.transistor import inputs, threshold
 
@@ -29,13 +31,14 @@ class DopingTests(unittest.TestCase):
         self.assertAlmostEqual(diffuse(start, 1e-11).sum(), start.sum(), places=5)
 
     def test_almost_all_of_each_dose_reaches_the_silicon(self) -> None:
-        for step, implant in RECIPE["implants"].items():
-            kept = implanted(step)[0].sum() * STEP_NM * 1e-7 / implant["dose"]
+        for kind, step in ((k, s) for k, t in RECIPE["transistors"].items() for s in [*t["well"], t["extension"], t["source_drain"]]):
+            implant = RECIPE["implants"][step]
+            kept = implanted(step, kind)[0].sum() * STEP_NM * 1e-7 / implant["dose"]
             self.assertTrue(0.7 < kept <= 1.01, f"{step} {kept}")
 
     def test_earlier_steps_see_more_anneals(self) -> None:
-        self.assertGreater(spread_cm2("B", "threshold"), spread_cm2("B", "extension"))
-        self.assertGreater(spread_cm2("B", "extension"), spread_cm2("B", "source_drain"))
+        self.assertGreater(spread_cm2("B", "threshold", "NMOS"), spread_cm2("B", "extension", "NMOS"))
+        self.assertGreater(spread_cm2("B", "extension", "NMOS"), spread_cm2("B", "source_drain", "NMOS"))
 
     def test_the_transistor_has_the_right_types_in_the_right_places(self) -> None:
         for kind, sign in (("NMOS", 1), ("PMOS", -1)):
@@ -46,6 +49,53 @@ class DopingTests(unittest.TestCase):
             self.assertTrue((body(kind)[:300] * sign < 0).all())
 
 
+class DamageTests(unittest.TestCase):
+    """Against Stolk et al., J. Appl. Phys. 81, 6031 (1997)."""
+
+    def test_clusters_last_as_long_as_measured(self) -> None:
+        self.assertAlmostEqual(lifetime_s(815 + 273.15, 5e13 * 62), 42, delta=1)
+        self.assertAlmostEqual(lifetime_s(670 + 273.15, 5e13 * 62) / 14600, 1, delta=0.02)
+
+    def test_boost(self) -> None:
+        self.assertAlmostEqual(boost(1073.15), 4000, delta=1)
+        self.assertAlmostEqual(boost(1273.15), 400, delta=1)
+
+    def test_predicts_the_measured_boron_profile(self) -> None:
+        """30 keV boron, 1.5e14 per cm2, 35 minutes at 800 C: the tail moved about 70 nm."""
+        p = json.loads((HERE.parent / "tests" / "boron_30kev.json").read_text(encoding="utf-8"))
+        depth = (np.arange(len(p["per_cm"])) + 0.5) * p["bin_nm"]
+        start = 1.5e14 * np.interp(DEPTH_NM, depth, p["per_cm"], right=0.0)
+        average = float((DEPTH_NM * start).sum() / start.sum())
+        extra = extra_spread_cm2("B", diffusivity, load([(1.5e14, average)]), 800, 2100, 50, STRENGTH)
+        end = diffuse(start, extra + diffusivity("B", 1073.15) * 2100)
+        moved = DEPTH_NM[np.nonzero(end > 1e17)[0][-1]] - DEPTH_NM[np.nonzero(start > 1e17)[0][-1]]
+        self.assertTrue(55 < moved < 90, moved)
+
+    def test_short_anneals_stop_early_and_no_damage_means_no_extra(self) -> None:
+        def extra(load_: float, seconds: float) -> float:
+            return extra_spread_cm2("B", diffusivity, load_, 800, seconds, 50)
+        self.assertEqual(extra(0.0, 100), 0.0)
+        self.assertLess(extra(5e15, 10), extra(5e15, 100))
+        self.assertAlmostEqual(extra(5e15, 1e5) / extra(5e15, 1e6), 1.0)
+        self.assertAlmostEqual(load([(10 * MOST_CLUSTERED, 50)]), load([(MOST_CLUSTERED, 50)]))
+
+
+class BreakdownTests(unittest.TestCase):
+    def test_plain_junctions(self) -> None:
+        """Within 30% of the usual textbook fit, 60 V at 1e16 per cm3 with a -3/4 power."""
+        for doping in (1e15, 1e16, 1e17):
+            self.assertAlmostEqual(flat_junction_volts(doping) / (60 * (doping / 1e16) ** -0.75), 1, delta=0.31)
+
+    def test_field_lines_agree_with_the_plain_junction(self) -> None:
+        """The same junction drawn on a grid must break down at the same voltage."""
+        doping, volts = 1e17, flat_junction_volts(1e17)
+        curve = 1.602e-19 * doping / (11.7 * 8.854e-14)
+        width = math.sqrt(2 * volts / curve)
+        x, y = (a.ravel() for a in np.meshgrid(np.linspace(0, 1.5 * width, 400), np.linspace(0, 2e-5, 5), indexing="ij"))
+        potential = curve / 2 * np.minimum(x, width) * (2 * width - np.minimum(x, width))
+        self.assertAlmostEqual(Map(x, y, potential).worst()[0], 1.0, delta=0.04)
+
+
 class ResultTests(unittest.TestCase):
     def test_results_belong_to_this_recipe(self) -> None:
         self.assertEqual(RESULTS["inputs_sha256"], inputs(), "run: python3 -m physics.transistor --save")
@@ -54,9 +104,10 @@ class ResultTests(unittest.TestCase):
         gate = [k / 10 for k in range(18)]
         self.assertAlmostEqual(threshold(gate, [max(0.0, v - 0.6) for v in gate], 0.05), 0.575, places=3)
 
-    def test_thresholds_are_near_target(self) -> None:
+    def test_main_results_are_near_target(self) -> None:
         for r in RESULTS["transistors"]:
-            if r["gate_um"] == 0.28:
+            if r["gate_um"] == 0.28 and r["damage_strength"] == RECIPE["damage_strength"]:
+                self.assertAlmostEqual(r["breakdown_v"], RECIPE["targets"][r["kind"]]["breakdown_v"], delta=0.3)
                 self.assertAlmostEqual(r["threshold_v"], abs(RECIPE["targets"][r["kind"]]["threshold_v"]), delta=0.02)
 
 

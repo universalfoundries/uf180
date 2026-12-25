@@ -1,103 +1,167 @@
 {
- "inputs_sha256": "91ae2dd5e79b35a5b45565f882ff712c9973fe6482baa43dbd929643f1eedd52",
+ "inputs_sha256": "885b6d7c3869819df19cbd94a6e4a80fa5c4ea1783bf21a743caa7d3c0abdb83",
  "transistors": [
   {
    "kind": "NMOS",
    "gate_um": 0.22,
-   "threshold_v": 0.599,
-   "drive_ua_per_um": 829.9,
-   "leak_pa_per_um": 3.38
+   "damage_strength": 0.25,
+   "threshold_v": 0.587,
+   "drive_ua_per_um": 768.3,
+   "leak_pa_per_um": 2.99,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 0.22,
+   "damage_strength": 0.25,
    "threshold_v": 0.695,
-   "drive_ua_per_um": 297.4,
-   "leak_pa_per_um": 0.1
+   "drive_ua_per_um": 278.8,
+   "leak_pa_per_um": 0.09,
+   "breakdown_v": 6.5
   },
   {
    "kind": "NMOS",
    "gate_um": 0.25,
-   "threshold_v": 0.62,
-   "drive_ua_per_um": 769.3,
-   "leak_pa_per_um": 0.59
+   "damage_strength": 0.25,
+   "threshold_v": 0.61,
+   "drive_ua_per_um": 710.9,
+   "leak_pa_per_um": 0.43,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 0.25,
-   "threshold_v": 0.713,
-   "drive_ua_per_um": 261.0,
-   "leak_pa_per_um": 0.02
+   "damage_strength": 0.25,
+   "threshold_v": 0.719,
+   "drive_ua_per_um": 245.0,
+   "leak_pa_per_um": 0.02,
+   "breakdown_v": 6.5
   },
   {
    "kind": "NMOS",
    "gate_um": 0.28,
-   "threshold_v": 0.633,
-   "drive_ua_per_um": 719.3,
-   "leak_pa_per_um": 0.23
+   "damage_strength": 0.25,
+   "threshold_v": 0.63,
+   "drive_ua_per_um": 665.1,
+   "leak_pa_per_um": 0.16,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 0.28,
-   "threshold_v": 0.725,
-   "drive_ua_per_um": 233.4,
-   "leak_pa_per_um": 0.01
+   "damage_strength": 0.25,
+   "threshold_v": 0.736,
+   "drive_ua_per_um": 219.4,
+   "leak_pa_per_um": 0.01,
+   "breakdown_v": 6.5
   },
   {
    "kind": "NMOS",
    "gate_um": 0.35,
-   "threshold_v": 0.653,
-   "drive_ua_per_um": 627.2,
-   "leak_pa_per_um": 0.08
+   "damage_strength": 0.25,
+   "threshold_v": 0.654,
+   "drive_ua_per_um": 582.4,
+   "leak_pa_per_um": 0.05,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 0.35,
-   "threshold_v": 0.739,
-   "drive_ua_per_um": 188.3,
-   "leak_pa_per_um": 0.0
+   "damage_strength": 0.25,
+   "threshold_v": 0.756,
+   "drive_ua_per_um": 177.7,
+   "leak_pa_per_um": 0.0,
+   "breakdown_v": 6.5
   },
   {
    "kind": "NMOS",
    "gate_um": 0.5,
-   "threshold_v": 0.675,
-   "drive_ua_per_um": 494.2,
-   "leak_pa_per_um": 0.03
+   "damage_strength": 0.25,
+   "threshold_v": 0.677,
+   "drive_ua_per_um": 463.7,
+   "leak_pa_per_um": 0.02,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 0.5,
-   "threshold_v": 0.754,
-   "drive_ua_per_um": 134.0,
-   "leak_pa_per_um": 0.0
+   "damage_strength": 0.25,
+   "threshold_v": 0.773,
+   "drive_ua_per_um": 127.3,
+   "leak_pa_per_um": 0.0,
+   "breakdown_v": 6.5
   },
   {
    "kind": "NMOS",
    "gate_um": 1.0,
-   "threshold_v": 0.698,
-   "drive_ua_per_um": 287.3,
-   "leak_pa_per_um": 0.01
+   "damage_strength": 0.25,
+   "threshold_v": 0.706,
+   "drive_ua_per_um": 272.2,
+   "leak_pa_per_um": 0.01,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 1.0,
-   "threshold_v": 0.768,
-   "drive_ua_per_um": 68.7,
-   "leak_pa_per_um": 0.0
+   "damage_strength": 0.25,
+   "threshold_v": 0.792,
+   "drive_ua_per_um": 65.8,
+   "leak_pa_per_um": 0.0,
+   "breakdown_v": 6.5
   },
   {
    "kind": "NMOS",
    "gate_um": 10.0,
-   "threshold_v": 0.72,
-   "drive_ua_per_um": 30.2,
-   "leak_pa_per_um": 0.01
+   "damage_strength": 0.25,
+   "threshold_v": 0.75,
+   "drive_ua_per_um": 29.2,
+   "leak_pa_per_um": 0.01,
+   "breakdown_v": 6.8
   },
   {
    "kind": "PMOS",
    "gate_um": 10.0,
-   "threshold_v": 0.779,
-   "drive_ua_per_um": 7.0,
-   "leak_pa_per_um": 0.0
+   "damage_strength": 0.25,
+   "threshold_v": 0.807,
+   "drive_ua_per_um": 6.7,
+   "leak_pa_per_um": 0.0,
+   "breakdown_v": 6.5
+  },
+  {
+   "kind": "NMOS",
+   "gate_um": 0.28,
+   "damage_strength": 0.0,
+   "threshold_v": 0.656,
+   "drive_ua_per_um": 638.6,
+   "leak_pa_per_um": 0.09,
+   "breakdown_v": 6.7
+  },
+  {
+   "kind": "PMOS",
+   "gate_um": 0.28,
+   "damage_strength": 0.0,
+   "threshold_v": 0.758,
+   "drive_ua_per_um": 205.3,
+   "leak_pa_per_um": 0.01,
+   "breakdown_v": 6.3
+  },
+  {
+   "kind": "NMOS",
+   "gate_um": 0.28,
+   "damage_strength": 1.0,
+   "threshold_v": 0.557,
+   "drive_ua_per_um": 741.4,
+   "leak_pa_per_um": 1.46,
+   "breakdown_v": 6.9
+  },
+  {
+   "kind": "PMOS",
+   "gate_um": 0.28,
+   "damage_strength": 1.0,
+   "threshold_v": 0.656,
+   "drive_ua_per_um": 268.3,
+   "leak_pa_per_um": 0.09,
+   "breakdown_v": 6.8
   }
  ]
 }

@@ -3,10 +3,11 @@
     "about": "Draft 3.3 V front-end recipe for simulation only. It has never been run on a wafer.",
     "sources": {
       "berkeley": "Berkeley 0.35 um CMOS baseline, 2012 run, https://www2.eecs.berkeley.edu/Pubs/TechRpts/2012/EECS-2012-118.html",
-      "ours": "Chosen here, by simulation, to reach the target threshold",
+      "ours": "Chosen here, by simulation",
       "guess": "Our guess"
     },
-    "crystal": "false: a dose of 1e14 per cm2 or more disorders the silicon as it goes in, so we simulate it as disordered from the start"
+    "crystal": "false: a dose of 1e14 per cm2 or more disorders the silicon as it goes in, so we simulate it as disordered from the start",
+    "damage_strength": "How strongly implant damage speeds up spreading. See damage.py"
   },
   "gate_oxide_nm": 8.0,
   "spacer_nm": 100,
@@ -17,28 +18,32 @@
       "after": "threshold",
       "celsius": 1000,
       "seconds": 30,
-      "source": "guess"
+      "source": "guess",
+      "ramp_c_per_s": 50
     },
     {
       "name": "Gate oxide",
       "after": "threshold",
       "celsius": 850,
       "seconds": 1800,
-      "source": "guess"
+      "source": "guess",
+      "ramp_c_per_s": 0.1
     },
     {
       "name": "Extension anneal",
       "after": "extension",
       "celsius": 950,
       "seconds": 10,
-      "source": "guess"
+      "source": "guess",
+      "ramp_c_per_s": 50
     },
     {
       "name": "Source and drain anneal",
       "after": "source_drain",
       "celsius": 1050,
       "seconds": 10,
-      "source": "guess"
+      "source": "guess",
+      "ramp_c_per_s": 50
     }
   ],
   "implants": {
@@ -63,7 +68,7 @@
     "TNI": {
       "ion": "BF2",
       "kev": 50,
-      "dose": 2800000000000.0,
+      "dose": 3050000000000.0,
       "screen_nm": 8,
       "stage": "threshold",
       "source": "ours: Berkeley energy, dose set by simulation",
@@ -90,29 +95,29 @@
     "TPI": {
       "ion": "P",
       "kev": 30,
-      "dose": 3400000000000.0,
+      "dose": 3700000000000.0,
       "screen_nm": 8,
       "stage": "threshold",
       "source": "ours: Berkeley energy, dose set by simulation",
       "crystal": true
     },
     "NLDDI": {
-      "ion": "As",
-      "kev": 30,
-      "dose": 100000000000000.0,
+      "ion": "P",
+      "kev": 20,
+      "dose": 20000000000000.0,
       "screen_nm": 4,
       "stage": "extension",
-      "source": "berkeley",
-      "crystal": false
+      "source": "ours: lighter than Berkeley's arsenic, to raise breakdown",
+      "crystal": true
     },
     "PLDDI": {
       "ion": "BF2",
-      "kev": 10,
-      "dose": 100000000000000.0,
+      "kev": 20,
+      "dose": 20000000000000.0,
       "screen_nm": 4,
       "stage": "extension",
-      "source": "berkeley",
-      "crystal": false
+      "source": "ours: lighter and deeper than Berkeley's, to raise breakdown",
+      "crystal": true
     },
     "NSDI": {
       "ion": "P",
@@ -157,11 +162,14 @@
     "_source": "GF180MCU published typical values, for a 0.28 um gate",
     "NMOS": {
       "threshold_v": 0.63,
-      "drive_ua_per_um": 510
+      "drive_ua_per_um": 510,
+      "breakdown_v": 7.0
     },
     "PMOS": {
       "threshold_v": -0.73,
-      "drive_ua_per_um": -250
+      "drive_ua_per_um": -250,
+      "breakdown_v": 6.5
     }
-  }
+  },
+  "damage_strength": 0.25
 }
