@@ -32,8 +32,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: sudo apt-get update -q && sudo apt-get install -yq libopenblas0 liblapack3
-      - run: pip install numpy devsim==2.13.1
+      - run: pip install numpy devsim==2.13.1 scipy-openblas32
       - run: python3 -m unittest tests.test_physics -v
       - name: The saved transistors can be reproduced
         run: python3 -m physics.transistor --check

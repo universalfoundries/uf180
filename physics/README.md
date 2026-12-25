@@ -33,12 +33,12 @@ Targets are GF180MCU's published typical values. We measured its public models w
 4. **[`transistor.py`](transistor.py)** finds the current in two dimensions, using [DEVSIM](https://devsim.org).
 
 ```bash
-pip install numpy devsim
+pip install numpy devsim scipy-openblas32
 python3 -m physics.transistor          # the two transistors above
 python3 -m physics.transistor --save   # every gate length, into results.json
 ```
 
-The first simulation takes about half a minute on a fast desktop. On Linux, DEVSIM also needs a maths library: `sudo apt-get install libopenblas0 liblapack3`. You need lindhard only if you change an implant's atom, energy or oxide.
+The first simulation takes about half a minute on a fast desktop. You need lindhard only if you change an implant's atom, energy or oxide.
 
 ## What we checked
 
