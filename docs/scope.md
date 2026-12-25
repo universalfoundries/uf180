@@ -18,7 +18,7 @@ We cannot simply mix their numbers. SKY130's 1.8 V transistors are shorter than 
 |---|---:|---|---|---|
 | 3.3 V NMOS and PMOS | 0.28 | 0.1 | GF180MCU's published models | Target |
 | Resistors, diodes, capacitors | – | 0.1 | GF180MCU's published models | Target |
-| 1.8 V NMOS and PMOS | 0.18 | 0.2 | Simulation of our process flow | Simulated |
+| 1.8 V NMOS and PMOS | 0.18 | 0.2 | Not simulation alone: [our simulator failed](../physics/README.md) on a real 0.18 µm process | None yet |
 | 5 and 6 V NMOS and PMOS | 0.50–0.70 | 0.2 | GF180MCU's published models | Target |
 | 10 V NMOS and PMOS | 0.60 | 0.2 | GF180MCU's published values | Target |
 | 3.3 V gate with a stretched drain, 5–10 V | To be found | Experiment | Simulation, then test chips | None yet |

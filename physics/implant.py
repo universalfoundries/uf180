@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Run every implant in recipe.json and berkeley.json through lindhard, an open ion-implant simulator, and save where the ions stop.
+"""Run every implant in recipe.json, berkeley.json and rit.json through lindhard, an open ion-implant simulator, and save where the ions stop.
 
     python3 -m physics.implant /path/to/lindhard
 
@@ -42,7 +42,7 @@ BINS = 500
 INPUT = """[beam]
 ion = "{ion}"
 energy_ev = {ev}
-tilt_deg = 7.0
+tilt_deg = {tilt}
 azimuth_deg = 22.0
 {mass}
 [materials.SiO2]
@@ -92,7 +92,7 @@ def simulate(lindhard: str, implant: dict) -> dict:
         work = Path(d)
         (work / "boron.toml").write_text(boron_table())
         (work / "in.toml").write_text(INPUT.format(
-            ion="B" if boron else implant["ion"], ev=float(ev), mass="mass_amu = 11.009" if boron else "", screen=float(implant["screen_nm"]),
+            ion="B" if boron else implant["ion"], ev=float(ev), mass="mass_amu = 11.009" if boron else "", screen=float(implant["screen_nm"]), tilt=float(implant.get("tilt_deg", 7)),
             crystal=CRYSTAL if implant["crystal"] else "",
             physics='potential = "kr-c"\nscreening_length = "lindhard"' if boron else 'potential = "zbl"',
             tables='[stopping]\ntables = ["boron.toml"]' if boron else "", ions=IONS, bin=BIN_NM, bins=BINS))
@@ -108,14 +108,17 @@ def simulate(lindhard: str, implant: dict) -> dict:
 
 def key(implant: dict) -> str:
     """Dose is not part of it: profiles are for one ion per cm2."""
-    return f"{implant['ion']} {implant['kev']} keV through {implant['screen_nm']} nm"
+    tilt = f", tilted {implant['tilt_deg']} degrees" if "tilt_deg" in implant else ""
+    return f"{implant['ion']} {implant['kev']} keV through {implant['screen_nm']} nm{tilt}"
 
 
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
+    from physics.rit import cases  # not at the top, because it needs the profiles
     implants = {key(i): i for i in [*json.loads((HERE / "berkeley.json").read_text())["implants"].values(),
+                                 *(i for case in cases().values() for i in case["implants"].values()),
                                  *json.loads((HERE / "recipe.json").read_text())["implants"].values()]}
     with ThreadPoolExecutor(8) as pool:
         profiles = dict(zip(implants, pool.map(lambda i: simulate(sys.argv[1], i), implants.values())))

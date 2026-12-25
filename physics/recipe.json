@@ -111,7 +111,7 @@
     "TPI": {
       "ion": "P",
       "kev": 30,
-      "dose": 3700000000000.0,
+      "dose": 4000000000000.0,
       "screen_nm": 8,
       "stage": "threshold",
       "source": "ours: Berkeley energy, dose set by simulation",
@@ -129,10 +129,10 @@
     "PLDDI": {
       "ion": "B",
       "kev": 20,
-      "dose": 35000000000000.0,
+      "dose": 80000000000000.0,
       "screen_nm": 4,
       "stage": "extension",
-      "source": "published: TI patent application US20020052083, 3.3 V class transistor",
+      "source": "ours: energy from TI patent application US20020052083, dose raised by simulation",
       "crystal": true
     },
     "NSDI1": {

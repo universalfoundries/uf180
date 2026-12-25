@@ -4,7 +4,7 @@
 Dopants spread with textbook constant diffusivities, plus the extra caused by implant damage (see damage.py).
 We assume the damage acts equally everywhere in the transistor, including under the gate.
 Dopants also spread faster where there are many of them, as charged defects become common and the dopants' own
-electric field pushes them apart. Each implant is treated alone, so one does not speed up another.
+electric field pushes them apart. Beside the gate we solve this in two dimensions, for all the dopants together.
 Left out: dopant lost into the oxide.
 """
 
@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from physics.damage import extra_spread_cm2, load
+from physics.implant import key
 
 HERE = Path(__file__).resolve().parent
 RECIPE = json.loads((HERE / "recipe.json").read_text(encoding="utf-8"))
@@ -43,7 +44,7 @@ def diffusivity(ion: str, kelvin: float) -> float:
 
 def profile(step: str, recipe: dict) -> dict:
     i = recipe["implants"][step]
-    return PROFILES[f"{i['ion']} {i['kev']} keV through {i['screen_nm']} nm"]
+    return PROFILES[key(i)]
 
 
 def listed(steps: str | list[str]) -> list[str]:
@@ -152,21 +153,100 @@ def body(kind: str, recipe: dict = RECIPE) -> np.ndarray:
     return net
 
 
+def tridiagonal_rows(a: np.ndarray, b: np.ndarray, c: np.ndarray, d: np.ndarray) -> np.ndarray:
+    """Solve many systems at once, one in each column."""
+    b, d = b.copy(), d.copy()
+    for i in range(1, len(d)):
+        w = a[i] / b[i - 1]
+        b[i] -= w * c[i - 1]
+        d[i] -= w * d[i - 1]
+    d[-1] /= b[-1]
+    for i in range(len(d) - 2, -1, -1):
+        d[i] = (d[i] - c[i] * d[i + 1]) / b[i]
+    return d
+
+
+def sweep(conc: np.ndarray, rate: np.ndarray, push: np.ndarray, step_cm: float) -> np.ndarray:
+    """One implicit step down the first axis. push is the carrier ratio, whose slope is the electric field."""
+    flow = 2 * rate[1:] * rate[:-1] / np.maximum(rate[1:] + rate[:-1], 1e-300) / step_cm ** 2
+    middle = np.sqrt(push[1:] * push[:-1])
+    none = np.zeros((1, conc.shape[1]))
+    out_down, in_up = flow * push[:-1] / middle, flow * push[1:] / middle
+    lower = np.concatenate([none, -out_down])
+    upper = np.concatenate([-in_up, none])
+    return tridiagonal_rows(lower, 1 + np.concatenate([out_down, none]) + np.concatenate([none, in_up]), upper, conc)
+
+
+GRID_NM, DEEP_NM, INSIDE_NM, OUTSIDE_NM = 5.0, 600.0, 350.0, 250.0
+
+
+def spread_2d(kind: str, gate_um: float, recipe: dict = RECIPE, pieces: int = 25) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Extension, pocket and source/drain dopant beside one gate edge, spread together in two dimensions.
+
+    Returns positions from the middle of the gate, depths, and their net doping, without the well's.
+    The well sits still here, because body() has already spread it."""
+    t, half = recipe["transistors"][kind], gate_um * 500
+    spacer = recipe["spacer_nm"]
+    first = max(0.0, half - INSIDE_NM)
+    x = np.arange(first + GRID_NM / 2, half + spacer + OUTSIDE_NM, GRID_NM)
+    y = np.arange(GRID_NM / 2, DEEP_NM, GRID_NM)
+    well = np.interp(y, DEPTH_NM, body(kind, recipe))[:, None]
+    conc = {ion: np.zeros((len(y), len(x))) for ion in SIGN}
+
+    def add(steps: list[str], edge: float) -> None:
+        for step in steps:
+            i, p = recipe["implants"][step], profile(step, recipe)
+            depth = (np.arange(len(p["per_cm"])) + 0.5) * p["bin_nm"]
+            fine = i["dose"] * np.interp(DEPTH_NM, depth, p["per_cm"], right=0.0)
+            total = np.concatenate([[0], np.cumsum(fine) * STEP_NM])
+            edges = np.interp(np.arange(len(y) + 1) * GRID_NM, np.arange(len(total)) * STEP_NM, total)
+            # A pocket implant is tilted, and done from four sides: one aims under this gate edge, one away, two along it
+            lean = math.tan(math.radians(i["tilt_deg"])) if "tilt_deg" in i else 0.0
+            wide = math.sqrt(2) * max(p["sideways_nm"], 1.0)
+            where = np.arange(-1500, 1500, 1.0)
+            share = np.array([0.5 * (1 + math.erf(v / wide)) for v in where])
+            inside = sum(w * np.interp(x[None, :] - edge + aim * lean * y[:, None], where, share) for w, aim in ((0.25, 1), (0.25, -1), (0.5, 0)))
+            conc[element(i)] += (np.diff(edges) / GRID_NM)[:, None] * inside
+
+    add(listed(t["extension"]), half)
+    drained = False
+    late = [a for a in recipe["anneals"] if a["after"] in ("extension", "source_drain")]
+    dts = {ion: spreads(ion, "extension", kind, recipe) for ion in SIGN}
+    for k, a in enumerate(late):
+        if a["after"] == "source_drain" and not drained:
+            add(listed(t["source_drain"]), half + spacer)
+            drained = True
+        kelvin = a["celsius"] + 273.15
+        ni = 3.87e16 * kelvin ** 1.5 * math.exp(-0.605 / (8.617e-5 * kelvin))
+        for _ in range(pieces):
+            net = well + sum(SIGN[ion] * np.minimum(c, MOST_ACTIVE[ion]) for ion, c in conc.items())
+            electrons = net / (2 * ni)
+            electrons = np.where(electrons > 0, electrons + np.sqrt(electrons ** 2 + 1), 1 / (np.sqrt(electrons ** 2 + 1) - electrons))
+            for ion, c in conc.items():
+                if not c.any():
+                    continue
+                ratio = electrons if SIGN[ion] > 0 else 1 / electrons
+                parts = [d0 * math.exp(-ea / (8.617e-5 * kelvin)) for d0, ea in CHARGED[ion]]
+                rate = sum(d * ratio ** n for n, d in enumerate(parts)) / sum(parts) * dts[ion][k][1] / pieces
+                rate = np.where(c > MOST_ACTIVE[ion], 1e-6 * rate, rate)
+                c = sweep(c, rate, ratio, GRID_NM * 1e-7)
+                conc[ion] = sweep(c.T, rate.T, ratio.T, GRID_NM * 1e-7).T
+    return x, y, sum(SIGN[ion] * c for ion, c in conc.items())
+
+
 def cross_section(kind: str, gate_um: float, recipe: dict = RECIPE):
     """Net doping as a function of position. x is 0 in the middle of the gate; y is depth. Both in cm."""
-    t = recipe["transistors"][kind]
     base = body(kind, recipe)
-    regions = []
-    edges = [(s, gate_um / 2) for s in listed(t["extension"])] + [(s, gate_um / 2 + recipe["spacer_nm"] / 1000) for s in listed(t["source_drain"])]
-    for step, edge in edges:
-        added, sideways = implanted(step, kind, recipe)
-        regions.append((SIGN[element(recipe["implants"][step])] * added, edge * 1e-4, sideways * 1e-7))
+    across, down, added = spread_2d(kind, gate_um, recipe)
 
     def net(x: np.ndarray, y: np.ndarray) -> np.ndarray:
-        out = np.interp(y * 1e7, DEPTH_NM, base)
-        for added, edge, sideways in regions:
-            inside = np.array([0.5 * (1 + math.erf(v)) for v in (np.abs(x) - edge) / (math.sqrt(2) * sideways)])
-            out = out + np.interp(y * 1e7, DEPTH_NM, added) * inside
-        return out
+        h, v = (np.abs(x) * 1e7 - across[0]) / GRID_NM, (y * 1e7 - down[0]) / GRID_NM
+        beside, below = h < 0, v > len(down) - 1
+        h, v = np.clip(h, 0, len(across) - 1.001), np.clip(v, 0, len(down) - 1.001)
+        i, j = h.astype(int), v.astype(int)
+        fh, fv = h - i, v - j
+        extra = (1 - fv) * ((1 - fh) * added[j, i] + fh * added[j, i + 1]) + fv * ((1 - fh) * added[j + 1, i] + fh * added[j + 1, i + 1])
+        extra = np.where(below | (beside & (across[0] > GRID_NM)), 0.0, extra)
+        return np.interp(y * 1e7, DEPTH_NM, base) + extra
 
     return net

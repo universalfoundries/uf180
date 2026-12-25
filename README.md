@@ -17,7 +17,7 @@ This covers the layout rules below. A real chip also needs pads, density and ant
 | [3.3 V design rules](docs/rules.md) | First draft |
 | Rule checker, in Python | Works on small layouts |
 | Comparison with GF180MCU's own checker | See below |
-| [Simulated 3.3 V transistors](physics/README.md) | Turn-on and breakdown voltages are close to target. Tested on a real Berkeley transistor, the simulator overstates current by about 25–45% |
+| [Simulated 3.3 V transistors](physics/README.md) | Turn-on and breakdown voltages are close to target. But the simulator came close on only one of the two real processes we tested, so do not trust these yet |
 | Transistor models for circuit design, logic cells, tool setup files | Not started. See the [plan](docs/scope.md) |
 
 ## Try it

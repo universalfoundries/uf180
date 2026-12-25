@@ -1,0 +1,219 @@
+{
+ "_meta": {
+  "about": "A 0.18 um process with 1.8 V and 3.3 V transistors, as published in a 2005 master's thesis. Used to test the simulator, not to tune it.",
+  "source": "Z. Gurcan, 0.18 um high performance CMOS process optimization for manufacturability, Rochester Institute of Technology, 2005, https://repository.rit.edu/theses/7154/",
+  "published": "Every implant, the last anneal, both gate oxides and the spacer.",
+  "guess": "Thickness of the thin oxides the implants pass through, and every anneal except the last. The thesis does not give the tilt of the pocket implants, and we use 7 degrees."
+ },
+ "spacer_nm": 100,
+ "starting_boron_per_cm3": 450000000000000.0,
+ "damage_strength": 0.25,
+ "anneals": [
+  {
+   "name": "Two gate oxides, guess",
+   "after": "threshold",
+   "celsius": 800,
+   "seconds": 2400,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Seal oxide, before the extensions, guess",
+   "after": "threshold",
+   "celsius": 800,
+   "seconds": 600,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Spacer nitride, guess",
+   "after": "extension",
+   "celsius": 700,
+   "seconds": 3600,
+   "ramp_c_per_s": 0.1
+  },
+  {
+   "name": "Final anneal",
+   "after": "source_drain",
+   "celsius": 1075,
+   "seconds": 12,
+   "ramp_c_per_s": 50
+  }
+ ],
+ "implants": {
+  "PWELL": {
+   "ion": "B",
+   "kev": 210,
+   "dose": 20000000000000.0,
+   "screen_nm": 16,
+   "stage": "threshold",
+   "crystal": true
+  },
+  "PWAPT": {
+   "ion": "B",
+   "kev": 80,
+   "dose": 5000000000000.0,
+   "screen_nm": 16,
+   "stage": "threshold",
+   "crystal": true
+  },
+  "NWELL": {
+   "ion": "P",
+   "kev": 500,
+   "dose": 21000000000000.0,
+   "screen_nm": 16,
+   "stage": "threshold",
+   "crystal": true
+  },
+  "NWAPT": {
+   "ion": "P",
+   "kev": 110,
+   "dose": 3000000000000.0,
+   "screen_nm": 16,
+   "stage": "threshold",
+   "crystal": true
+  },
+  "HNLDD": {
+   "ion": "P",
+   "kev": 20,
+   "dose": 84000000000000.0,
+   "screen_nm": 4,
+   "stage": "extension",
+   "crystal": true
+  },
+  "HNHALO": {
+   "ion": "BF2",
+   "kev": 75,
+   "dose": 44000000000000.0,
+   "screen_nm": 4,
+   "stage": "extension",
+   "crystal": true
+  },
+  "NLDD": {
+   "ion": "As",
+   "kev": 10,
+   "dose": 500000000000000.0,
+   "screen_nm": 4,
+   "stage": "extension",
+   "crystal": false
+  },
+  "NHALO": {
+   "ion": "BF2",
+   "kev": 75,
+   "dose": 18000000000000.0,
+   "screen_nm": 4,
+   "stage": "extension",
+   "crystal": true
+  },
+  "PLDD": {
+   "ion": "BF2",
+   "kev": 10,
+   "dose": 80000000000000.0,
+   "screen_nm": 4,
+   "stage": "extension",
+   "crystal": true
+  },
+  "PHALO": {
+   "ion": "As",
+   "kev": 150,
+   "dose": 27000000000000.0,
+   "screen_nm": 4,
+   "stage": "extension",
+   "crystal": true
+  },
+  "N+": {
+   "ion": "As",
+   "kev": 50,
+   "dose": 7000000000000000.0,
+   "screen_nm": 4,
+   "stage": "source_drain",
+   "crystal": false
+  },
+  "P+": {
+   "ion": "BF2",
+   "kev": 15,
+   "dose": 5000000000000000.0,
+   "screen_nm": 4,
+   "stage": "source_drain",
+   "crystal": false
+  }
+ },
+ "devices": {
+  "3.3 V": {
+   "gate_oxide_nm": 7.5,
+   "gate_um": 0.4,
+   "supply_v": 3.3,
+   "transistors": {
+    "NMOS": {
+     "well": [
+      "PWELL",
+      "PWAPT"
+     ],
+     "extension": [
+      "HNLDD",
+      "HNHALO"
+     ],
+     "source_drain": "N+"
+    },
+    "PMOS": {
+     "well": [
+      "NWELL",
+      "NWAPT"
+     ],
+     "extension": [
+      "PLDD",
+      "PHALO"
+     ],
+     "source_drain": "P+"
+    }
+   },
+   "measured": {
+    "NMOS": {
+     "threshold_v": 0.594,
+     "drive_ua_per_um": 538
+    },
+    "PMOS": {
+     "threshold_v": 0.644,
+     "drive_ua_per_um": 262
+    }
+   }
+  },
+  "1.8 V": {
+   "gate_oxide_nm": 3.6,
+   "gate_um": 0.18,
+   "supply_v": 1.8,
+   "transistors": {
+    "NMOS": {
+     "well": [
+      "PWELL",
+      "PWAPT"
+     ],
+     "extension": [
+      "NLDD",
+      "NHALO"
+     ],
+     "source_drain": "N+"
+    },
+    "PMOS": {
+     "well": [
+      "NWELL",
+      "NWAPT"
+     ],
+     "extension": [
+      "PLDD",
+      "PHALO"
+     ],
+     "source_drain": "P+"
+    }
+   },
+   "measured": {
+    "NMOS": {
+     "threshold_v": 0.5,
+     "drive_ua_per_um": 618
+    },
+    "PMOS": {
+     "threshold_v": 0.447,
+     "drive_ua_per_um": 315
+    }
+   }
+  }
+ }
+}
