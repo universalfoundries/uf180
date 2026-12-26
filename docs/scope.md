@@ -19,10 +19,12 @@ We cannot simply mix their numbers. SKY130's 1.8 V transistors are shorter than 
 | 3.3 V NMOS and PMOS | 0.28 | 0.1 | GF180MCU's published models | Target |
 | Resistors, diodes, capacitors | – | 0.1 | GF180MCU's published models | Target |
 | 1.8 V NMOS and PMOS | 0.18 | 0.2 | Not simulation alone: [our simulator failed](../physics/README.md) on a real 0.18 µm process | None yet |
-| 5 and 6 V NMOS and PMOS | 0.50–0.70 | 0.2 | GF180MCU's published models | Target |
-| 10 V NMOS and PMOS | 0.60 | 0.2 | GF180MCU's published values | Target |
+| 5 and 6 V NMOS and PMOS | 0.50–0.70 | 0.2 | GF180MCU's published models, except the turn-on voltage | Target |
+| 10 V NMOS and PMOS | 0.60 | 0.2 | GF180MCU's published values, except the turn-on voltage | Target |
 | 3.3 V gate with a stretched drain, 5–10 V | To be found | Experiment | Simulation, then test chips | None yet |
 | 20 V transistors | To be found | Later | SKY130 as a guide | None yet |
+
+**One turn-on voltage for 5, 6 and 10 V.** These transistors share a well and a gate oxide, so we aim for 0.77 V for all the NMOS and −0.92 V for all the PMOS. GF180MCU uses a different value for each. So above 3.3 V, a design made for one will not behave quite the same on the other. [Why](https://github.com/universalfoundries/universalfoundries/blob/main/docs/first-experiment.md#what-we-learned-before-spending-anything).
 
 Every number will be labeled **target**, **simulated** or **measured on our wafers**. Nothing gets the last label until we have wafers.
 
